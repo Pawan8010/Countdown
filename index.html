@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preparation Countdown</title>
+    
+    <!-- Use a simple, clean font for readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS from CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0; /* Light text */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            margin: 0;
+            padding: 1rem;
+            /* New mixed-color background animation */
+            background: linear-gradient(135deg, #8A2BE2, #4B0082, #FF1493);
+            background-size: 400% 400%;
+            animation: gradient-flow 15s ease infinite;
+        }
+
+        @keyframes gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .countdown-container {
+            background-color: rgba(30, 41, 59, 0.9); /* Darker, slightly transparent card background */
+            backdrop-filter: blur(10px);
+            padding: 3rem 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.08);
+            max-width: 95%;
+            width: 600px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .countdown-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0 0.5rem;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .countdown-value {
+            font-size: 3.5rem; /* Larger numbers */
+            font-weight: 800; /* Extra bold */
+            /* New vibrant orange/yellow gradient for the numbers */
+            background: -webkit-linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+        }
+        
+        @media (min-width: 640px) {
+            .countdown-value {
+                font-size: 5rem;
+            }
+        }
+
+        .countdown-label {
+            font-size: 0.875rem; /* Small label text */
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 0.5rem;
+            color: #a0aec0;
+            font-weight: 700;
+        }
+
+        #countdown-display:hover .countdown-item {
+            transform: scale(1.05);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #4b5563;
+            border-radius: 9999px;
+            height: 1rem;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #38b2ac, #3182ce);
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="countdown-container">
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-2 text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-500 animate-pulse">
+            Preparation Countdown
+        </h1>
+        <p id="current-date-time" class="text-lg sm:text-xl font-medium mb-6 text-gray-400"></p>
+
+        <h2 class="text-xl sm:text-2xl font-bold mb-8 text-white">October 31, 2025</h2>
+        
+        <div id="countdown-display" class="flex justify-center items-end flex-wrap gap-4 sm:gap-6">
+            <!-- Countdown values will be populated here by JavaScript -->
+        </div>
+        
+        <p class="mt-8 text-sm sm:text-base text-gray-300 italic">
+            "The journey of a thousand miles begins with a single step."
+        </p>
+
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-bar" style="width: 0%;"></div>
+        </div>
+        
+        <p id="progress-text" class="mt-2 text-sm sm:text-base text-gray-400">
+            0% of the way there...
+        </p>
+    </div>
+
+    <script>
+        // JavaScript code to handle the countdown and current time logic
+        
+        // Define the target date and the starting date for the progress bar
+        const targetDate = new Date('October 31, 2025 00:00:00');
+        const startDate = new Date('January 1, 2025 00:00:00'); // Assuming preparation began at the start of the year
+        const totalDuration = targetDate.getTime() - startDate.getTime();
+
+        const countdownDisplay = document.getElementById('countdown-display');
+        const currentDateTimeDisplay = document.getElementById('current-date-time');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        function updateCountdown() {
+            // Get the current date and time
+            const now = new Date();
+            
+            // Format the current date and time for display
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' };
+            currentDateTimeDisplay.textContent = now.toLocaleDateString('en-US', options);
+
+            // Calculate the time difference in milliseconds
+            const timeDifference = targetDate - now;
+
+            // Update the progress bar
+            const elapsedTime = now.getTime() - startDate.getTime();
+            let progressPercentage = 0;
+            if (elapsedTime > 0) {
+                progressPercentage = Math.min(100, Math.floor((elapsedTime / totalDuration) * 100));
+            }
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `${progressPercentage}% of the way there...`;
+
+
+            // Check if the countdown has finished
+            if (timeDifference <= 0) {
+                // If the target date has passed, display a completion message
+                countdownDisplay.innerHTML = `
+                    <div class="text-2xl font-semibold text-green-400">
+                        The time has arrived! All the best for your preparations.
+                    </div>
+                `;
+                progressText.textContent = "100% of the way there!";
+                return;
+            }
+
+            // Convert the time difference from milliseconds to days, hours, minutes, and seconds
+            const days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeDifference % (1000 * 60)) / 1000);
+
+            // Function to format the countdown item HTML
+            const formatCountdownItem = (value, label) => `
+                <div class="countdown-item">
+                    <div class="countdown-value">${value}</div>
+                    <div class="countdown-label">${label}</div>
+                </div>
+            `;
+            
+            // Generate the HTML for the countdown display
+            countdownDisplay.innerHTML = `
+                ${formatCountdownItem(days, 'Days')}
+                ${formatCountdownItem(hours, 'Hours')}
+                ${formatCountdownItem(minutes, 'Minutes')}
+                ${formatCountdownItem(seconds, 'Seconds')}
+            `;
+        }
+
+        // Call the updateCountdown function every second to refresh the display
+        setInterval(updateCountdown, 1000);
+
+        // Run it once immediately to prevent a flickergit 
+        updateCountdown();
+    </script>
+
+</body>
+</html>
